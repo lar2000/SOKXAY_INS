@@ -1,0 +1,221 @@
+import React, { useEffect, useState, useRef, useMemo } from 'react';
+import { Icon } from '@iconify/react';
+
+function Case() {
+	useEffect(() => {
+		const sections = document.querySelectorAll('#bsSpyContent > div');
+		const navLinks = document.querySelectorAll('#bsSpyTarget > a');
+
+		function activateNavLink(id) {
+			navLinks.forEach((link) => {
+				if (link && link.classList) {
+					link.classList.remove('active');
+				}
+			});
+			var target = document.querySelector(`nav a[href*='${id}']`);
+			if (target) {
+				target.classList.add('active');
+			}
+		}
+
+		function isElementInViewport(el) {
+			const rect = el.getBoundingClientRect();
+			return (
+				rect.top >= 0 &&
+				rect.bottom <= (window.innerHeight || document.documentElement.clientHeight)
+			);
+		}
+
+		function handleViewport() {
+			let activeSection = null;
+			for (let i = sections.length - 1; i >= 0; i--) {
+				if (isElementInViewport(sections[i])) {
+					activeSection = sections[i].getAttribute('id');
+					activateNavLink(activeSection);
+					break;
+				}
+			}
+
+			let combinedHeight = 0;
+			let sectionIndex = Array.from(sections).findIndex((section) => section.getAttribute('id') === activeSection);
+			for (let i = sectionIndex; i < sections.length; i++) {
+				combinedHeight += sections[i].offsetHeight;
+			}
+			if (combinedHeight <= window.innerHeight) {
+				activateNavLink(activeSection);
+			}
+		}
+
+		window.onscroll = handleViewport;
+		// eslint-disable-next-line
+	}, []);
+
+	const accordions = [
+		{ keywords: 'general', icon: 'solar:user-id-bold-duotone', title: 'ຂໍ້ມູນຜູ້ຊື້ປະກັນຊີວິດ' },
+		{ keywords: 'document', icon: 'solar:cloud-upload-bold-duotone', title: 'ເອກະສານແນບ' },
+		{ keywords: 'beneficiary', icon: 'solar:user-heart-bold-duotone', title: 'ຜູ້ຮັບຜັນປະໂຫຍດ' },
+		{ keywords: 'options', icon: 'solar:diploma-bold-duotone', title: 'ທາງເລືອກເຂົ້າຮ່ວມປະກັນຊີວິດ' },
+		{ keywords: 'payment', icon: 'solar:card-bold-duotone', title: 'ຊ່ອງທາງການຊຳລະເງິນ' },
+		{ keywords: 'note', icon: 'solar:bookmark-bold-duotone', title: 'ໝາຍເຫດ (Note)' },
+	];
+
+	const [active, setActive] = useState(accordions[0].keywords);
+	const contentRef = useRef(null);
+	const sectionRefs = useMemo(() => {
+		const obj = {};
+		accordions.forEach(a => (obj[a.keywords] = React.createRef()));
+		return obj;
+	}, [accordions]);
+
+	// Scroll-spy via IntersectionObserver
+	useEffect(() => {
+		const root = contentRef.current;
+		if (!root) return;
+
+		const io = new IntersectionObserver(
+			entries => {
+				const vis = entries
+					.filter(e => e.isIntersecting)
+					.sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+				if (vis?.target?.id) setActive(vis.target.id);
+			},
+			{ root, rootMargin: '0px 0px -60% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] }
+		);
+
+		accordions.forEach(a => {
+			const el = sectionRefs[a.keywords].current;
+			if (el) io.observe(el);
+		});
+		return () => io.disconnect();
+	}, [accordions, sectionRefs]);
+
+	const smoothScrollTo = (id) => {
+		const el = sectionRefs[id]?.current;
+		if (!el) return;
+		el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	};
+
+	return (
+		<>
+			<h1 className="page-header">ອອກສັນຍາປະກັນຊີວິດ <small></small></h1>
+			<hr className="mb-4" />
+
+			<div className="row">
+				{/* Left side nav */}
+				<div style={{ width: 250 }}>
+					<nav className="navbar navbar-sticky d-none d-xl-block my-n4 py-4 h-100">
+						<nav className="nav flex-column" id="bsSpyTarget">
+							{accordions.map(item => (
+								<a key={item.keywords}
+									className={`nav-link ${active === item.keywords ? 'active' : ''}`}
+									href={`#${item.keywords}`}
+									onClick={(e) => { e.preventDefault(); smoothScrollTo(item.keywords); }}
+									data-toggle="scroll-to"
+								>
+									{item.title}
+								</a>
+							))}
+						</nav>
+					</nav>
+				</div>
+
+				{/* Right content (scroll container) */}
+				<div className="col-xl-9 my-n3" id="bsSpyContent"
+					style={{ height: 'calc(100vh - 135px)', overflowY: 'auto'}}
+					ref={contentRef}
+				>
+					{accordions.map((item, idx) => {
+						const headingId = `heading-${item.keywords}`;
+						const collapseId = `collapse-${item.keywords}`;
+						const parentId = `accordion-${item.keywords}`;
+						const isOpen = true; // or idx === 0 for only first open
+						return (
+							<section key={item.keywords} id={item.keywords} ref={sectionRefs[item.keywords]} className="mb-3">
+								<div className="accordion mx-n2 me-0" id={parentId}>
+									<div className="accordion-item border-0">
+										<div className="accordion-header" id={headingId}>
+											<button type="button" data-bs-toggle="collapse"
+												className={`accordion-button px-3 py-10px pointer-cursor rounded-0 ${isOpen ? '' : 'collapsed'}`}
+												data-bs-target={`#${collapseId}`}
+												aria-expanded={isOpen} aria-controls={collapseId}
+											>
+												<h4 className="d-flex align-items-center m-0">
+													<Icon className="iconify fs-38px me-2 text-body text-opacity-75" icon={item.icon} />
+													{item.title}
+												</h4>
+											</button>
+										</div>
+
+										<div
+											id={collapseId}
+											className={`accordion-collapse collapse ${isOpen ? 'show' : ''}`}
+											data-bs-parent={`#${parentId}`}
+											aria-labelledby={headingId}
+										>
+											<div className="accordion-body">
+												<div className="card my-n3 border-4 border-blue-400 mx-n4 rounded-top-0">
+													<div className="list-group list-group-flush fw-bold">
+														<div className="list-group-item d-flex align-items-center">
+															<div className="flex-fill">
+																<div>Name</div>
+																<div className="text-body text-opacity-60">Sean Ngu</div>
+															</div>
+															<div className="w-100px">
+																<a href="#modalEdit" data-bs-toggle="modal" className="btn btn-secondary w-100px">Edit</a>
+															</div>
+														</div>
+
+														<div className="list-group-item d-flex align-items-center">
+															<div className="flex-fill">
+																<div>Username</div>
+																<div className="text-body text-opacity-60">@seantheme</div>
+															</div>
+															<div>
+																<a href="#modalEdit" data-bs-toggle="modal" className="btn btn-secondary w-100px">Edit</a>
+															</div>
+														</div>
+
+														<div className="list-group-item d-flex align-items-center">
+															<div className="flex-fill">
+																<div>Phone</div>
+																<div className="text-body text-opacity-60">+1-202-555-0183</div>
+															</div>
+															<div>
+																<a href="#modalEdit" data-bs-toggle="modal" className="btn btn-secondary w-100px">Edit</a>
+															</div>
+														</div>
+
+														<div className="list-group-item d-flex align-items-center">
+															<div className="flex-fill">
+																<div>Email address</div>
+																<div className="text-body text-opacity-60">support@seantheme.com</div>
+															</div>
+															<div>
+																<a href="#modalEdit" data-bs-toggle="modal" className="btn btn-secondary disabled w-100px">Edit</a>
+															</div>
+														</div>
+
+														<div className="list-group-item d-flex align-items-center">
+															<div className="flex-fill">
+																<div>Password</div>
+															</div>
+															<div>
+																<a href="#modalEdit" data-bs-toggle="modal" className="btn btn-secondary w-100px">Edit</a>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>{/* accordion-body */}
+										</div>{/* collapse */}
+									</div>{/* accordion-item */}
+								</div>{/* accordion */}
+							</section>
+						);
+					})}
+				</div>
+			</div>
+		</>
+	);
+}
+
+export default Case;

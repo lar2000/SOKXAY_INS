@@ -1,0 +1,90 @@
+{
+  "name": "color-admin",
+  "version": "5.5.0",
+  "private": true,
+  "dependencies": {
+    "@babel/plugin-transform-private-property-in-object": "^7.25.9",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "@fullcalendar/bootstrap": "^6.1.15",
+    "@fullcalendar/daygrid": "^6.1.15",
+    "@fullcalendar/interaction": "^6.1.15",
+    "@fullcalendar/list": "^6.1.15",
+    "@fullcalendar/react": "^6.1.15",
+    "@fullcalendar/timegrid": "^6.1.15",
+    "@mona-health/react-input-mask": "^3.0.3",
+    "@react-google-maps/api": "^2.20.6",
+    "axios": "^1.11.0",
+    "bootstrap": "^5.3.3",
+    "bootstrap-daterangepicker": "^3.1.0",
+    "bootstrap-icons": "^1.11.3",
+    "bootstrap-social": "^5.1.1",
+    "chart.js": "^4.4.8",
+    "codemirror": "^6.0.1",
+    "flag-icons": "^7.3.2",
+    "lity": "^2.4.1",
+    "masonry-layout": "^4.2.2",
+    "numeral": "^2.0.6",
+    "photoswipe": "^5.4.4",
+    "quill": "^2.0.3",
+    "react": "^19.0.0",
+    "react-bootstrap-daterangepicker": "^8.0.0",
+    "react-calendar": "^5.1.0",
+    "react-color": "^2.19.3",
+    "react-countdown": "^2.3.6",
+    "react-data-table-component": "^7.7.0",
+    "react-datepicker": "^7.5.0",
+    "react-datetime": "^3.3.1",
+    "react-dom": "^19.0.0",
+    "react-highlight": "^0.15.0",
+    "react-notifications-component": "^4.0.1",
+    "react-perfect-scrollbar": "^1.5.8",
+    "react-quill-new": "^3.3.3",
+    "react-router-dom": "^7.3.0",
+    "react-select": "^5.10.1",
+    "react-tag-autocomplete": "^7.5.0",
+    "react-toastify": "^11.0.5",
+    "rsuite": "^5.83.3",
+    "simple-line-icons": "^2.5.5",
+    "sweetalert2": "^11.22.5"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -v >/dev/null 2>&1 || true && vite build",
+    "preview": "vite preview"
+  },
+  "eslintConfig": {
+    "extends": "react-app"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@iconify/react": "^5.2.0",
+    "@vitejs/plugin-react": "^5.0.1",
+    "sass": "^1.90.0",
+    "vite": "^7.1.3"
+  },
+  "overrides": {
+    "react-datepicker": {
+      "react": ">=19.0.0",
+      "react-dom": ">=19.0.0"
+    },
+    "react-notifications-component": {
+      "react": ">=19.0.0",
+      "react-dom": ">=19.0.0"
+    },
+    "react-tag-autocomplete": {
+      "react": ">=19.0.0",
+      "react-dom": ">=19.0.0"
+    }
+  }
+}
